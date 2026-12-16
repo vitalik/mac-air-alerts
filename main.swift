@@ -248,7 +248,7 @@ final class App: NSObject, NSApplicationDelegate {
         item.button?.toolTip = label
         item.button?.setAccessibilityLabel(label)
         item.button?.image = NSImage(size: NSSize(width: 19, height: 18), flipped: false) { _ in
-            NSColor(white: 0.97, alpha: 1).set()
+            NSColor.labelColor.set()
             let rocket = NSBezierPath()
             rocket.move(to: NSPoint(x: 16, y: 17.5))
             rocket.curve(to: NSPoint(x: 5, y: 11.5), controlPoint1: NSPoint(x: 11, y: 17.5),
