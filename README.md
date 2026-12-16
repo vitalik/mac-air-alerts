@@ -7,3 +7,6 @@
 [Завантажте ZIP](https://github.com/vitalik/mac-air-alerts/releases/latest), розпакуйте й відкрийте Air Alerts (macOS 13+). [Отримайте токен](https://alerts.in.ua/api-request), введіть його у вікні застосунку й виберіть регіон у меню ракети.
 
 Дані можуть надходити із затримкою. Стежте за офіційними сповіщеннями.
+
+<img width="333" height="69" alt="SCR-20261216-nbhn" src="https://github.com/user-attachments/assets/308a0633-f95b-414a-9ce8-2cd5d53e0da6" />
+
