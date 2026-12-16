@@ -1,0 +1,4 @@
+.env
+*.app/
+build/
+.DS_Store
