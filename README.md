@@ -1,8 +1,16 @@
+<p align="center">
+<img width="120px" alt="classic" src="https://github.com/user-attachments/assets/492194a6-40b2-4d0e-ae5b-cad7084bcc3a" />
+</p>
+
 # Повітряна тривога для macOS
 
 Ракета в смузі меню показує стан тривоги в обраному регіоні.
 
-🟢 Тривоги немає · 🟡 Попередня загроза або часткова тривога · 🔴 Повітряна тривога
+🟢 Тривоги немає 
+
+🟡 Попередня загроза або часткова тривога 
+
+🔴 Повітряна тривога
 
 [Завантажте ZIP](https://github.com/vitalik/mac-air-alerts/releases/latest), розпакуйте й відкрийте Air Alerts (macOS 13+). [Отримайте токен](https://alerts.in.ua/api-request), введіть його у вікні застосунку й виберіть регіон у меню ракети.
 
