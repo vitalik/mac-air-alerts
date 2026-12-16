@@ -5,7 +5,9 @@
     <key>CFBundleExecutable</key><string>AirAlerts</string>
     <key>CFBundleName</key><string>Air Alerts</string>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleVersion</key><string>1</string>
+    <key>CFBundleVersion</key><string>1.0</string>
+    <key>CFBundleShortVersionString</key><string>1.0</string>
+    <key>LSMinimumSystemVersion</key><string>13.0</string>
     <key>LSUIElement</key><true/>
 </dict>
 </plist>
