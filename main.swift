@@ -28,6 +28,14 @@ final class App: NSObject, NSApplicationDelegate {
     var rate = UserDefaults.standard.integer(forKey: "rate")
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // A menu bar app has no standard Edit menu to handle Command-V.
+        let edit = NSMenu(title: "Редагування")
+        edit.addItem(withTitle: "Вставити", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        edit.addItem(withTitle: "Вибрати все", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        let main = NSMenu()
+        main.addItem(NSMenuItem())
+        main.addItem(withTitle: edit.title, action: nil, keyEquivalent: "").submenu = edit
+        NSApp.mainMenu = main
         let menu = NSMenu()
         menu.addItem(status)
         menu.addItem(region)
@@ -42,12 +50,64 @@ final class App: NSObject, NSApplicationDelegate {
             choice.state = n == rate ? .on : .off
         }
         menu.addItem(withTitle: "Перевірок за хвилину", action: nil, keyEquivalent: "").submenu = rates
+        menu.addItem(withTitle: "Токен API…", action: #selector(editToken), keyEquivalent: "").target = self
         menu.addItem(.separator())
         menu.addItem(withTitle: "Вийти", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         item.menu = menu
         NSWorkspace.shared.notificationCenter.addObserver(
             self, selector: #selector(wake), name: NSWorkspace.didWakeNotification, object: nil)
         start()
+        if token == nil { editToken() }
+    }
+
+    var fileToken: String? {
+        let file = Bundle.main.bundleURL.deletingLastPathComponent().appendingPathComponent(".env")
+        guard let env = try? String(contentsOf: file, encoding: .utf8),
+              let line = env.split(whereSeparator: \.isNewline).first(where: { $0.hasPrefix("ALERTS_TOKEN=") })
+        else { return nil }
+        let value = line.dropFirst("ALERTS_TOKEN=".count).trimmingCharacters(in: CharacterSet(charactersIn: " \t\"'"))
+        return value.isEmpty ? nil : value
+    }
+
+    var token: String? {
+        fileToken ?? UserDefaults.standard.string(forKey: "apiToken")
+    }
+
+    @objc func editToken() {
+        let alert = NSAlert()
+        alert.messageText = "Токен API alerts.in.ua"
+        alert.informativeText = fileToken == nil
+            ? "Вставте особистий токен. Він збережеться в налаштуваннях macOS без шифрування."
+            : "Зараз використовується токен із .env. Збережений тут токен діятиме лише за відсутності токена в .env."
+        let field = NSSecureTextField(frame: NSRect(x: 0, y: 32, width: 300, height: 24))
+        field.placeholderString = "Токен API"
+        field.stringValue = UserDefaults.standard.string(forKey: "apiToken") ?? ""
+        let link = NSButton(title: "Отримати токен на alerts.in.ua ↗", target: self, action: #selector(requestToken))
+        link.isBordered = false
+        link.contentTintColor = .linkColor
+        link.sizeToFit()
+        let view = NSView(frame: NSRect(x: 0, y: 0, width: 300, height: 56))
+        view.addSubview(field)
+        view.addSubview(link)
+        alert.accessoryView = view
+        alert.addButton(withTitle: "Зберегти")
+        alert.addButton(withTitle: "Скасувати").keyEquivalent = "\u{1b}"
+        alert.window.initialFirstResponder = field
+        NSApp.activate(ignoringOtherApps: true)
+        while alert.runModal() == .alertFirstButtonReturn {
+            let value = field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !value.isEmpty, !value.contains(where: \.isWhitespace) else {
+                alert.informativeText = "Введіть токен без пробілів."
+                continue
+            }
+            UserDefaults.standard.set(value, forKey: "apiToken")
+            start()
+            return
+        }
+    }
+
+    @objc func requestToken() {
+        NSWorkspace.shared.open(URL(string: "https://alerts.in.ua/api-request")!)
     }
 
     func regions() -> NSMenu {
@@ -114,12 +174,8 @@ final class App: NSObject, NSApplicationDelegate {
         selected.state = .on
         region.title = selected.title
         if last == nil { show("Перевірка…") }
-        let file = Bundle.main.bundleURL.deletingLastPathComponent().appendingPathComponent(".env")
-        guard let env = try? String(contentsOf: file, encoding: .utf8),
-              let line = env.split(whereSeparator: \.isNewline).first(where: { $0.hasPrefix("ALERTS_TOKEN=") }),
-              case let token = line.dropFirst("ALERTS_TOKEN=".count).trimmingCharacters(in: CharacterSet(charactersIn: " \t\"'")),
-              !token.isEmpty else {
-            failed("Немає ALERTS_TOKEN у .env")
+        guard let token else {
+            failed("Введіть токен API")
             return
         }
         let url = URL(string: "https://api.alerts.in.ua/v2/iot/active_air_raid_alerts/\(selected.tag).json")!
